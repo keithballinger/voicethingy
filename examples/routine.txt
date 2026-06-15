@@ -1,0 +1,47 @@
+# poletts script — "The Devil Wears Prada" pole routine
+# 7 dramatic lines, two voices. Edit freely.
+#
+# Voices use Gemini prebuilt voice names. Some good dramatic picks:
+#   Charon (deep, informative)   Kore (firm)     Fenrir (intense)
+#   Enceladus (breathy)          Puck (bright)   Algieba (smooth)
+
+[voice: NARRATOR]
+gemini_voice = Charon
+style = a deep, cinematic male movie-trailer narrator, slow and ominous
+
+[voice: EDITOR]
+gemini_voice = Kore
+style = a cold, commanding woman, razor-sharp and merciless
+
+[line]
+voice = NARRATOR
+text = They told her the runway was no place for a girl with nothing to lose.
+
+[line]
+voice = EDITOR
+text = Everybody wants this. Everybody wants to be us.
+
+[line]
+voice = NARRATOR
+style = hushed, building tension
+text = Then the lights went black.
+
+[line]
+voice = EDITOR
+style = a venomous whisper, almost inaudible
+text = Don't blink. You'll miss your whole life.
+
+[line]
+voice = NARRATOR
+style = rising, triumphant
+text = And she climbed, higher than they ever dared her to.
+
+[line]
+voice = EDITOR
+style = clipped, final, dismissive
+text = That's all.
+
+[line]
+voice = NARRATOR
+style = low, slow, a final verdict
+text = The devil wears Prada. Tonight, so does she.
