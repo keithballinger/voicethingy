@@ -64,7 +64,7 @@ gemini_voice = Charon
 [line]
 voice = NARRATOR
 """
-    with pytest.raises(ScriptError, match="text"):
+    with pytest.raises(ScriptError, match="missing non-empty 'text'"):
         parse_script(_write(tmp_path, script))
 
 
@@ -82,3 +82,25 @@ this is not a key value pair
 """
     with pytest.raises(ScriptError, match="cannot parse"):
         parse_script(_write(tmp_path, script))
+
+
+def test_duplicate_voice_name_is_error(tmp_path):
+    script = "[voice: NARRATOR]\ngemini_voice = Charon\n\n[voice: NARRATOR]\ngemini_voice = Kore\n"
+    with pytest.raises(ScriptError, match="duplicate voice name 'NARRATOR'"):
+        parse_script(_write(tmp_path, script))
+
+
+def test_empty_voice_name_is_error(tmp_path):
+    script = "[voice: ]\ngemini_voice = Charon\n"
+    with pytest.raises(ScriptError, match="empty name"):
+        parse_script(_write(tmp_path, script))
+
+
+def test_user_key_named_like_sentinel_is_preserved(tmp_path):
+    # A user key that looks like an old internal sentinel must be treated as a
+    # normal param and must NOT corrupt the voice name or line numbers.
+    script = "[voice: NARRATOR]\ngemini_voice = Charon\n__line__ = 999\n\n[line]\nvoice = NARRATOR\ntext = Hi.\n"
+    voices, lines = parse_script(_write(tmp_path, script))
+    assert voices["NARRATOR"].name == "NARRATOR"
+    assert voices["NARRATOR"].params["__line__"] == "999"
+    assert lines[0].voice == "NARRATOR"
