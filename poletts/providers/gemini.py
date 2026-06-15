@@ -59,7 +59,15 @@ class GeminiProvider(TTSProvider):
                 ),
             ),
         )
-        data = response.candidates[0].content.parts[0].inline_data.data
+        candidates = response.candidates or []
+        parts = candidates[0].content.parts if candidates and candidates[0].content else []
+        if not parts or parts[0].inline_data is None:
+            raise RuntimeError(
+                f"Gemini returned no audio for voice '{voice.name}'. "
+                "The request may have been blocked or the model returned no audio part. "
+                f"Response: {response!r}"
+            )
+        data = parts[0].inline_data.data
         return PCMAudio(
             data=data, sample_rate=_OUTPUT_SAMPLE_RATE, channels=1, sample_width=2
         )

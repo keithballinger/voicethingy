@@ -17,3 +17,23 @@ def test_synthesize_requires_gemini_voice(monkeypatch):
     voice = VoiceConfig(name="NARRATOR", style="deep")  # no params
     with pytest.raises(RuntimeError, match="gemini_voice"):
         provider.synthesize("Hello.", voice)
+
+
+def test_synthesize_raises_on_empty_response(monkeypatch):
+    provider = GeminiProvider(api_key="dummy-key")
+    voice = VoiceConfig(name="NARRATOR", params={"gemini_voice": "Charon"})
+
+    class _EmptyResp:
+        candidates = []
+
+    class _FakeModels:
+        def generate_content(self, **kwargs):
+            return _EmptyResp()
+
+    class _FakeClient:
+        models = _FakeModels()
+
+    # Bypass real SDK client creation.
+    monkeypatch.setattr(provider, "_client_lazy", lambda: _FakeClient())
+    with pytest.raises(RuntimeError, match="no audio"):
+        provider.synthesize("Hello.", voice)
