@@ -48,3 +48,33 @@ def test_cli_parse_error_returns_2(tmp_path, fake_provider):
     bad.write_text("voice = NARRATOR\n", encoding="utf-8")
     rc = main([str(bad), "--outdir", str(tmp_path / "o")], provider=fake_provider)
     assert rc == 2
+
+
+def test_cli_warns_when_not_seven_lines(tmp_path, fake_provider, capsys):
+    script = _write_script(tmp_path)  # has 2 lines, not 7
+    rc = main([str(script), "--outdir", str(tmp_path / "out")], provider=fake_provider)
+    assert rc == 0
+    assert "expected 7 lines, found 2" in capsys.readouterr().err
+
+
+def test_cli_partial_failure_returns_1_and_continues(tmp_path, fake_provider):
+    script = _write_script(tmp_path)  # 2 lines: NARRATOR then SIREN
+    outdir = tmp_path / "out"
+
+    real_synth = fake_provider.synthesize
+    calls = {"n": 0}
+
+    def flaky(text, voice, line_style=None):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("boom on first line")
+        return real_synth(text, voice, line_style)
+
+    fake_provider.synthesize = flaky
+
+    rc = main([str(script), "--outdir", str(outdir)], provider=fake_provider)
+    assert rc == 1  # one failure -> exit 1
+    # first line failed (no file), second line still processed (file written)
+    files = sorted(p.name for p in outdir.glob("*.wav"))
+    assert files == ["02_siren.wav"]
+    assert calls["n"] == 2  # both lines were attempted

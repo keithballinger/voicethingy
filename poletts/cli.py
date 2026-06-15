@@ -73,7 +73,3 @@ def main(argv=None, provider=None) -> int:
             print(f"[{i}/{len(lines)}] FAILED ({line.voice}): {exc}", file=sys.stderr)
 
     return 1 if failures else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
