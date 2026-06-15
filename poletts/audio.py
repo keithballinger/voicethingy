@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 
@@ -50,16 +51,23 @@ def _measure(pcm: PCMAudio, lufs: float, true_peak: float, lra: float) -> dict:
 
 def to_wav(
     pcm: PCMAudio,
-    out_path,
+    out_path: str | os.PathLike[str],
     sample_rate: int = 44100,
     lufs: float = -16.0,
     true_peak: float = -1.5,
     lra: float = 11.0,
 ) -> None:
     """Normalize raw PCM to a mono WAV at `sample_rate` and target `lufs`,
-    using two-pass ffmpeg loudnorm (measure, then correct)."""
+    using two-pass ffmpeg loudnorm (measure, then correct).
+
+    With extreme-level input, ffmpeg's loudnorm may fall back from linear to
+    dynamic mode; for normal speech this does not occur."""
     _ensure_ffmpeg()
     m = _measure(pcm, lufs, true_peak, lra)
+    if str(m.get("input_i")).lower() in ("-inf", "inf", "nan"):
+        raise AudioError(
+            "Input audio is silent or too quiet to normalize."
+        )
     filt = (
         f"loudnorm=I={lufs}:TP={true_peak}:LRA={lra}"
         f":measured_I={m['input_i']}:measured_TP={m['input_tp']}"
