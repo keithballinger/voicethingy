@@ -3,6 +3,7 @@ name = "poletts"
 version = "0.1.0"
 description = "Generate dry, loudness-normalized dramatic voiceover clips from a script file."
 requires-python = ">=3.10"
+classifiers = ["License :: OSI Approved :: Apache Software License"]
 dependencies = ["google-genai>=0.3.0"]
 
 [project.optional-dependencies]

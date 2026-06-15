@@ -70,3 +70,7 @@ See `examples/routine.txt` for a complete 7-line, two-voice script.
 The model is isolated behind `poletts/providers/base.py` (`TTSProvider`). Add a
 new file in `poletts/providers/`, implement `synthesize(...)`, register it in
 `get_provider()`, and select it with `--provider`.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
