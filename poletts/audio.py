@@ -38,6 +38,19 @@ def _run(cmd: list[str], pcm: PCMAudio, what: str) -> str:
     return stderr
 
 
+def _use_linear(input_i: float, input_tp: float, lufs: float, true_peak: float) -> bool:
+    """Decide whether linear normalization can reach the loudness target.
+
+    Linear mode applies a single gain and preserves dynamics, but it is capped
+    by the true-peak ceiling. If the gain needed to reach `lufs` would push the
+    measured peak past `true_peak`, linear mode undershoots the loudness target.
+    In that case the caller should use dynamic mode (gentle limiting) so quiet
+    or whispered clips still come up to the same loudness as the rest.
+    """
+    projected_peak = input_tp + (lufs - input_i)
+    return projected_peak <= true_peak
+
+
 def _measure(pcm: PCMAudio, lufs: float, true_peak: float, lra: float) -> dict:
     filt = f"loudnorm=I={lufs}:TP={true_peak}:LRA={lra}:print_format=json"
     cmd = ["ffmpeg", "-hide_banner", "-nostats", *_input_args(pcm),
@@ -60,19 +73,24 @@ def to_wav(
     """Normalize raw PCM to a mono WAV at `sample_rate` and target `lufs`,
     using two-pass ffmpeg loudnorm (measure, then correct).
 
-    With extreme-level input, ffmpeg's loudnorm may fall back from linear to
-    dynamic mode; for normal speech this does not occur."""
+    Linear normalization is used when it can reach the loudness target without
+    exceeding the true-peak ceiling (preserving the clip's natural dynamics).
+    When a quiet but peaky clip (e.g. a whisper) can't be raised to the target
+    linearly, it falls back to dynamic mode so every clip ends up at the same
+    perceived loudness."""
     _ensure_ffmpeg()
     m = _measure(pcm, lufs, true_peak, lra)
     if str(m.get("input_i")).lower() in ("-inf", "inf", "nan"):
         raise AudioError(
             "Input audio is silent or too quiet to normalize."
         )
+    linear = _use_linear(float(m["input_i"]), float(m["input_tp"]), lufs, true_peak)
     filt = (
         f"loudnorm=I={lufs}:TP={true_peak}:LRA={lra}"
         f":measured_I={m['input_i']}:measured_TP={m['input_tp']}"
         f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
-        f":offset={m['target_offset']}:linear=true:print_format=summary"
+        f":offset={m['target_offset']}:linear={'true' if linear else 'false'}"
+        f":print_format=summary"
     )
     cmd = ["ffmpeg", "-hide_banner", "-nostats", "-y", *_input_args(pcm),
            "-af", filt, "-ar", str(sample_rate), "-ac", "1",
