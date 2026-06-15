@@ -7,6 +7,10 @@ clips drop straight into a routine — one `.wav` per line.
 Voices are synthesized with **Google Gemini TTS** behind a swappable provider
 interface.
 
+> **Not a programmer?** Open **[START_HERE.md](START_HERE.md)** and hand it to
+> Claude on your Mac — it walks Claude through setting everything up and
+> generating your clips for you.
+
 ## Setup
 
 ```bash

@@ -1,0 +1,50 @@
+# "The Surrender" — Miranda / Dom pole routine (primary version)
+# Voice 1 (MIRANDA): bossy, clipped, dry, serious — a power babe running the world.
+# Voice 2 (DOM): playful, dominating, a little naughty, directive — completely in control.
+
+[voice: MIRANDA]
+gemini_voice = Kore
+style = a commanding ice-cold female fashion-magazine executive, the most powerful woman in the room; bossy, clipped, dry and deadly serious; impeccable diction, never rushed, never warm
+
+[voice: DOM]
+gemini_voice = Despina
+style = a playful, dominating woman; teasing, smooth and a little naughty; calm, directive and completely in control, savoring every word
+
+# --- VO1: Arrival (Miranda) ---
+[line]
+voice = MIRANDA
+style = brisk, withering, supremely confident; faint contempt
+text = Oh, good. You're all terrified. That saves time. I don't repeat myself, I don't explain myself, and I most certainly don't wait. Every one of you is here because I find you… mildly useful. Impress me. You have until I'm bored.
+
+# --- VO2: The Crack (Miranda) ---
+[line]
+voice = MIRANDA
+style = still clipped, but weary underneath the armor; a rare flicker of vulnerability
+text = Do you know what's exhausting? Being right. Constantly. It's so… tedious. Everyone wants my job. Nobody wants my shoulders. Just once, I'd like someone else to be in charge of me. Go on. Surprise me. I'll allow it — briefly.
+
+# --- VO3: The Surrender (alternating dialogue) ---
+[line]
+voice = DOM
+style = low, amused, teasing; a slow smile in the voice
+text = Look at you. Pretending you don't love this.
+
+[line]
+voice = MIRANDA
+style = reluctant, defensive, quiet; caught off guard
+text = …I'm only doing this to be polite.
+
+[line]
+voice = DOM
+style = low and directive, savoring the control; unhurried
+text = Mm. Down. Slower. There — was that so hard?
+
+[line]
+voice = MIRANDA
+style = grudging, almost a whisper; the armor cracking
+text = …Don't get used to it.
+
+# --- VO4: Back to Work (Miranda) ---
+[line]
+voice = MIRANDA
+style = refreshed and brisk, fully back in command; deliver the final "That's all." as a hard power-drop
+text = …Well. That was efficient. I feel wonderful. Coat. Face. Empire — in that order. If anyone asks, none of that happened, and you'd never prove it. Now — the world isn't going to fear itself. That's all.
